@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minecraft-modpack-installer"
+version = "1.1.0"
+description = "Tiện ích tải và cài đặt Modpack Minecraft (CurseForge .zip & Modrinth .mrpack) vào .minecraft theo chuẩn Prism Launcher."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+modpack-installer = "modpack_installer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
