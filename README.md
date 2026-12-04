@@ -1,111 +1,141 @@
 # Minecraft Modpack Downloader & Installer
 
-Tiện ích gọn nhẹ bằng Python (GUI `tkinter` + CLI) giúp phân tích, tải và cài đặt **Mods**, **Resource Packs**, **Shader Packs**, **Data Packs**, và giải nén **Overrides** từ file modpack Minecraft nén (`.zip` CurseForge & `.mrpack` Modrinth) vào đúng cấu trúc thư mục `.minecraft` — tương tự cách **Prism Launcher** xử lý modpack.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows%20(EXE%20%26%20Source)%20%7C%20macOS%20%2F%20Linux%20(Source)-lightgrey)
+![Formats](https://img.shields.io/badge/Modpacks-CurseForge%20(.zip)%20%7C%20Modrinth%20(.mrpack)-green)
+
+A lightweight desktop (GUI) and command-line (CLI) utility that parses, downloads, and installs **Mods**, **Resource Packs**, **Shader Packs**, **Data Packs**, and **Overrides** from compressed Minecraft modpacks into any `.minecraft` directory — bringing Prism Launcher-style modpack installation to any launcher.
 
 ---
 
-## Tính năng nổi bật
+## Why Use This Tool?
 
-- **Hỗ trợ chuẩn Modpack phổ biến**:
-  - **CurseForge** (`.zip` chứa `manifest.json` + `overrides/`).
-  - **Modrinth** (`.mrpack` chứa `modrinth.index.json` + `overrides/` / `client-overrides/`).
-- **Tự động phân loại đúng chuẩn `.minecraft`**:
-  - Mods → `.minecraft/mods/`
-  - Resource Packs → `.minecraft/resourcepacks/`
-  - Shader Packs → `.minecraft/shaderpacks/`
-  - Data Packs → `.minecraft/datapacks/`
-  - Worlds → `.minecraft/saves/`
-  - Overrides → giải nén an toàn (chống zip-slip) vào `.minecraft/` (`config/`, `scripts/`, `resources/`, `options.txt`, ...).
-- **Không cần CurseForge API Key**: Mặc định tra cứu qua `api.curse.tools` và CDN `edge.forgecdn.net` / `mediafilez.forgecdn.net` (vẫn hỗ trợ nhập CurseForge API Key chính thức).
-- **Tải đa luồng, kiểm tra Hash & Resume**: Xác thực SHA512 / SHA1 / MD5, tự động bỏ qua file đã tải hợp lệ, hỗ trợ mở link tải thủ công với các mod bị tác giả chặn tải tự động.
-- **Tải Mod Loader & Tạo Profile đa Launcher**:
-  - Tự động tải bộ cài **Forge**, **NeoForge**, **Fabric**, **Quilt** đúng phiên bản.
-  - Tạo/cập nhật profile (kèm mức RAM khuyến nghị `recommendedRam`) tương thích với:
-    - **Minecraft Launcher chính thức / SKLauncher / HMCL / PCL2** (`launcher_profiles.json` & `launcher_profiles_microsoft_store.json`)
+Most CurseForge (`.zip`) and Modrinth (`.mrpack`) modpack archives **do not bundle the actual `.jar` mod files**. Instead, they only contain a manifest (`manifest.json` or `modrinth.index.json`) with project/file IDs and an `overrides/` folder.
+
+- If you use the **Official Minecraft Launcher**, **TLauncher**, **SKLauncher**, **HMCL**, or manage a **custom `.minecraft` / Server folder**, you normally cannot import a `.zip` or `.mrpack` modpack directly.
+- Manually looking up 200+ mod IDs, sorting files into `mods/`, `resourcepacks/`, `shaderpacks/`, extracting `overrides/`, and configuring RAM/loader profiles is slow and error-prone.
+
+**Minecraft Modpack Downloader & Installer** automates the entire workflow in one place — **no CurseForge API key required**.
+
+---
+
+## What It Can Do
+
+- **Dual Modpack Format Support**
+  - **CurseForge (`.zip`)**: Parses `manifest.json` and `overrides/`.
+  - **Modrinth (`.mrpack`)**: Parses `modrinth.index.json`, `overrides/`, and `client-overrides/`.
+- **Standard `.minecraft` Directory Mapping**
+  - Automatically routes downloaded assets by category/path into `mods/`, `resourcepacks/`, `shaderpacks/`, `datapacks/`, and `saves/`.
+  - Safely extracts `overrides/` (`config/`, `scripts/`, `options.txt`, etc.) with **zip-slip protection** and optional overwrite control.
+- **No CurseForge API Key Required**
+  - Resolves CurseForge metadata via `api.curse.tools` with automatic CDN fallbacks (`edge.forgecdn.net` / `mediafilez.forgecdn.net`), while still supporting an optional official CurseForge API key.
+- **Multi-Threaded Downloads, Verification & Resume**
+  - Concurrent downloads with SHA512 / SHA1 / MD5 hash verification, `.part` atomic writes, and automatic skipping of already-installed files.
+  - Detects mods restricted by authors from third-party downloads and lets you open their manual download pages in one click.
+- **Mod Loader Downloader & Multi-Launcher Profile Manager**
+  - Downloads **Forge**, **NeoForge**, **Fabric**, and **Quilt** installers matching the modpack's Minecraft version and loader spec.
+  - Creates or updates launcher profiles (including `recommendedRam` JVM arguments and automatic `.bak` backups) for:
+    - **Minecraft Launcher / SKLauncher / HMCL / PCL2** (`launcher_profiles.json` & `launcher_profiles_microsoft_store.json`)
     - **TLauncher** (`TlauncherProfiles.json` + `launcher_profiles.json`)
     - **Prism Launcher / MultiMC** (`instance.cfg` + `mmc-pack.json`)
-- **Tìm kiếm, chọn lọc từng file & Chế độ Server/LAN**:
-  - Tìm kiếm theo tên/đường dẫn, lọc theo loại và trạng thái, bật/tắt chọn từng mod/shader riêng lẻ.
-  - **Chế độ Server/LAN**: Tự động lọc bỏ resource packs, shader packs và các mod thuần client-side.
-  - **Xuất danh sách Mod**: Xuất ra `.html`, `.txt`, hoặc `.csv` để chia sẻ cho bạn bè.
+- **Interactive Filtering, Server/LAN Mode & Modlist Export**
+  - Live search, category/status filters, and per-item checkboxes to include or exclude specific mods or heavy shaders.
+  - **Server/LAN Mode**: Automatically unchecks resource packs, shader packs, and known client-only mods.
+  - **Export Modlist**: Exports the modpack's file list (with links and client/server scope) to `.html`, `.txt`, or `.csv`.
 
 ---
 
-## Cài đặt & Sử dụng
+## Supported Platforms & Launchers
 
-### Cách 1: Tải file `.exe` sẵn có (Windows — không cần cài Python)
-1. Tải file `MinecraftModpackInstaller.exe` tại mục **Releases** trên GitHub (hoặc tự build theo Cách 3).
-2. Nhấp đúp `MinecraftModpackInstaller.exe` để mở giao diện.
-3. Chọn file modpack (`.zip` hoặc `.mrpack`) và thư mục `.minecraft` đích.
-4. Nhấn **Phân tích danh sách** (tùy chọn) → chọn/bỏ chọn các file mong muốn → nhấn **Tải & Cài đặt**.
-5. *(Tùy chọn)* Nhấn **Tải Mod Loader** để tải Forge/Fabric/NeoForge/Quilt và **Tạo Profile** cho launcher bạn đang dùng.
+| Platform | Support | Notes |
+| :--- | :--- | :--- |
+| **Windows 10 / 11** | Full (Standalone `.exe` + Python Source) | Default `.minecraft` path: `%APPDATA%\.minecraft` |
+| **macOS / Linux** | Python Source (GUI & CLI) | Standard `~/Library/Application Support/minecraft` or `~/.minecraft` |
 
-### Cách 2: Cài đặt & chạy từ mã nguồn (Python 3.10+)
+| Launcher | Profile / Instance Config | Auto-Detected |
+| :--- | :--- | :--- |
+| **Official Minecraft Launcher** | `launcher_profiles.json` / `launcher_profiles_microsoft_store.json` | Yes |
+| **TLauncher** | `TlauncherProfiles.json` + `launcher_profiles.json` | Yes |
+| **Prism Launcher / MultiMC** | `instance.cfg` + `mmc-pack.json` | Yes |
+| **SKLauncher / HMCL / PCL2** | `launcher_profiles.json` | Yes |
 
-#### 1. Clone repository & cài thư viện
+---
+
+## Installation & Usage
+
+### Option 1: Standalone Windows `.exe` (No Python Required)
+1. Download `MinecraftModpackInstaller.exe` from the **Releases** page.
+2. Double-click `MinecraftModpackInstaller.exe` to launch the GUI.
+3. Select your modpack file (`.zip` or `.mrpack`) and target `.minecraft` folder.
+4. Click **Phân tích danh sách** (optional) to preview/filter items, then click **Tải & Cài đặt**.
+5. *(Optional)* Click **Tải Mod Loader** to download Forge/Fabric/NeoForge/Quilt and **Tạo Profile** for your launcher.
+
+### Option 2: Run from Source (Python 3.10+)
+
+#### 1. Clone and install dependencies
 ```bash
-git clone <URL_REPO_CUA_BAN>
+git clone https://github.com/<your-username>/minecraft-auto-download-modpack.git
 cd minecraft-auto-download-modpack
 pip install -r requirements.txt
 ```
-*(Tùy chọn)* Cài đặt dưới dạng package để dùng lệnh `modpack-installer` toàn hệ thống:
+*(Optional)* Install as an editable package to expose the `modpack-installer` command:
 ```bash
 pip install -e .
 ```
 
-#### 2. Chạy giao diện đồ họa (GUI)
+#### 2. Launch the GUI
 ```bash
 python main.py
 ```
-Hoặc mở sẵn một file modpack:
+Pre-load a modpack file on startup:
 ```bash
 python main.py --pack "C:\Users\minht\Downloads\RLCraft Dregora v1.1.2b.zip"
 ```
 
-#### 3. Chạy bằng dòng lệnh (CLI)
-- **Phân tích danh sách & xuất file HTML**:
+#### 3. Use the CLI
+- **Inspect a modpack and export its modlist to HTML:**
   ```bash
   python main.py --pack "path/to/modpack.zip" --inspect-only --export modlist.html
   ```
-- **Tải & cài đặt đầy đủ, tải Mod Loader và tạo Profile**:
+- **Install modpack, download Mod Loader, and create a Launcher profile:**
   ```bash
   python main.py --cli --pack "path/to/modpack.zip" --mc-dir "%APPDATA%\.minecraft" --download-loader --create-profile --launcher auto
   ```
-  Giá trị `--launcher` hỗ trợ: `auto`, `minecraft`, `tlauncher`, `prism`.
-- **Chế độ chuẩn bị cho Server / LAN**:
+  Supported `--launcher` values: `auto`, `minecraft`, `tlauncher`, `prism`.
+- **Prepare a Server / LAN mod folder (filters out client-only mods, shaders, and resource packs):**
   ```bash
   python main.py --cli --pack "path/to/modpack.zip" --mc-dir "D:\MCServer" --server-mode
   ```
 
-### Cách 3: Tự đóng gói thành file `.exe` vào thư mục `build/`
+### Option 3: Build Standalone `.exe` Locally
 ```bash
 pip install pyinstaller
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name MinecraftModpackInstaller --paths src --distpath build --workpath build\work --specpath build main.py
 ```
-File `.exe` đầu ra nằm tại `build\MinecraftModpackInstaller.exe` (thư mục `build/` đã được cấu hình trong `.gitignore` để không đẩy file nhị phân lên Git).
+The compiled executable will be generated at `build\MinecraftModpackInstaller.exe`.
 
 ---
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```text
 minecraft-auto-download-modpack/
-├── main.py                        # Điểm khởi chạy nhanh (GUI / CLI)
-├── pyproject.toml                 # Cấu hình đóng gói Python (src layout)
-├── requirements.txt               # Thư viện phụ thuộc
+├── main.py                        # Convenience entry point (GUI / CLI)
+├── pyproject.toml                 # Package metadata & src-layout config
+├── requirements.txt               # Runtime dependencies
 ├── README.md
 ├── .gitignore
 ├── src/
 │   └── modpack_installer/
 │       ├── __init__.py
-│       ├── cli.py                 # Giao diện dòng lệnh (argparse)
-│       ├── curseforge.py          # Tra cứu metadata CurseForge & CDN fallback
-│       ├── downloader.py          # Tải đa luồng, verify hash & giải nén overrides
-│       ├── exporter.py            # Lọc Server/LAN & xuất danh sách mod
-│       ├── gui.py                 # Giao diện đồ họa desktop (tkinter/ttk)
-│       ├── loader.py              # Tải Mod Loader & tạo profile đa Launcher
-│       ├── models.py              # Data models
-│       └── parser.py              # Đọc file .zip (CurseForge) & .mrpack (Modrinth)
+│       ├── cli.py                 # CLI argument parser & runner
+│       ├── curseforge.py          # CurseForge API proxy & CDN resolver
+│       ├── downloader.py          # Multi-threaded downloader & overrides extractor
+│       ├── exporter.py            # Server/LAN filter & HTML/TXT/CSV exporter
+│       ├── gui.py                 # Desktop GUI (tkinter / ttk)
+│       ├── loader.py              # Mod Loader downloader & multi-launcher profiles
+│       ├── models.py              # Core data models
+│       └── parser.py              # CurseForge (.zip) & Modrinth (.mrpack) parser
 └── tests/
     ├── test_downloader.py
     ├── test_exporter.py
@@ -115,7 +145,7 @@ minecraft-auto-download-modpack/
 
 ---
 
-## Chạy kiểm thử (Unit Tests)
+## Running Tests
 
 ```bash
 python -m unittest discover -s tests -v
